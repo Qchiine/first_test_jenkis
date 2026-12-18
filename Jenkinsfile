@@ -42,10 +42,15 @@ pipeline {
         stage('Smoke Test') {
             steps {
                 sh '''
+                    # Jenkins tourne dans un conteneur : localhost ne designe pas la machine hote.
+                    # On interroge l application via l adresse de la passerelle Docker.
+                    GATEWAY_IP=$(getent hosts host.docker.internal | awk '{print $1}')
+                    [ -z "$GATEWAY_IP" ] && GATEWAY_IP=host.docker.internal
+                    echo "verification sur $GATEWAY_IP:8585"
                     for i in $(seq 1 30); do
-                        if curl -sf http://localhost:8585/actuator/health > /dev/null; then
+                        if curl -sf "http://$GATEWAY_IP:8585/actuator/health" > /tmp/health.json; then
                             echo "application UP"
-                            curl -s http://localhost:8585/actuator/health
+                            cat /tmp/health.json
                             exit 0
                         fi
                         sleep 2
