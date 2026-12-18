@@ -9,7 +9,7 @@ pipeline {
         stage('Git Clone') {
             steps {
                 checkout scm
-                sh 'echo "commit ${env.GIT_COMMIT}"'
+                echo "commit ${env.GIT_COMMIT}"
             }
         }
 
